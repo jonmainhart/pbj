@@ -1,3 +1,4 @@
+import { trackEvent } from "./analytics.js";
 import { renderWeeklyPresentation } from "./weekly.js";
 import { openEntity, crossNavigate, closeEntity } from "./weekly-navigation.js";
 import {
@@ -13,6 +14,7 @@ export function initializeWeeklyInteractions() {
   initializePlayerCardInteractions(closeCard);
   for (const view of ["players", "games"]) {
     document.querySelector(`#${view}-toggle`).addEventListener("click", () => {
+      if (state.view !== view) trackEvent("view-selected", { view });
       resetWeeklyNavigation(view);
     });
   }
@@ -20,6 +22,7 @@ export function initializeWeeklyInteractions() {
     const button = event.target.closest("[data-open-kind]");
     if (!button || button.closest(".player-card-overlay")) return;
     const target = snapshot(button.dataset.openKind, button.dataset.openId);
+    trackEvent(`${target.kind}-details-opened`);
     state = openEntity(state, target);
     showActiveCard();
   });
@@ -45,6 +48,7 @@ function findCard(entity) {
 }
 
 function navigate(kind, id) {
+  trackEvent(`${kind}-details-opened`);
   const origin = {
     ...state.active,
     cardScroll: getActiveCardScroll(),
