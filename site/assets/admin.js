@@ -779,6 +779,23 @@ async function initializePortal() {
     catalog = await api("/bootstrap");
     if (typeof catalog.user_id !== "string" || !catalog.user_id)
       throw new Error("Commissioner identity could not be verified.");
+    $("view-analytics").hidden = true;
+    $("analytics-frame").removeAttribute("src");
+    try {
+      const analytics = new URL(catalog.analytics_url);
+      if (
+        analytics.protocol === "https:" &&
+        analytics.hostname === "cloud.umami.is" &&
+        !analytics.port &&
+        !analytics.username &&
+        !analytics.password
+      ) {
+        $("analytics-link").href = analytics.href;
+        $("view-analytics").hidden = false;
+      }
+    } catch {
+      // Analytics is optional and invalid configuration is ignored.
+    }
     scope = recoveryScope(config, catalog.user_id);
     let next = { season: catalog.season, week: catalog.week };
     try {
@@ -842,11 +859,14 @@ try {
   $("login").disabled = false;
 }
 
-for (const view of ["picks", "announcements"])
+for (const view of ["picks", "announcements", "analytics"])
   $("view-" + view).onclick = () => {
     $("editor").hidden = view !== "picks";
     $("announcements-view").hidden = view !== "announcements";
-    for (const name of ["picks", "announcements"])
+    $("analytics-view").hidden = view !== "analytics";
+    for (const name of ["picks", "announcements", "analytics"])
       $("view-" + name).setAttribute("aria-pressed", String(name === view));
     if (view === "announcements") announcements.open();
+    if (view === "analytics" && !$('analytics-frame').hasAttribute("src"))
+      $("analytics-frame").src = $("analytics-link").href;
   };

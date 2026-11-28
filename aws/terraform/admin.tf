@@ -90,6 +90,7 @@ resource "aws_iam_role_policy" "admin" {
         ] } }
       },
       { Effect = "Allow", Action = "s3:GetObject", Resource = "arn:aws:s3:::${local.data_bucket}/data/*" },
+      { Effect = "Allow", Action = "s3:GetObject", Resource = "arn:aws:s3:::${local.data_bucket}/config/admin.json" },
       { Effect = "Allow", Action = ["s3:GetObject", "s3:PutObject"], Resource = ["arn:aws:s3:::${local.data_bucket}/incoming/????/drafts/week??.csv", "arn:aws:s3:::${local.data_bucket}/incoming/????/week??.csv"] },
       { Effect = "Allow", Action = "s3:PutObject", Resource = "arn:aws:s3:::${local.data_bucket}/data/announcements.json" },
       { Effect = "Allow", Action = "s3:DeleteObject", Resource = "arn:aws:s3:::${local.data_bucket}/incoming/????/drafts/week??.csv" },

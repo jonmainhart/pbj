@@ -49,10 +49,16 @@
         role="status"
         class="text-pbj-warning text-sm"
       ></p>
-      <nav id="portal-nav" hidden aria-label="Commissioner views" class="flex gap-3 mt-6">
+      <nav id="portal-nav" hidden aria-label="Commissioner views" class="flex flex-wrap gap-3 mt-6">
         <button id="view-picks" aria-pressed="true">Weekly Picks</button>
         <button id="view-announcements" aria-pressed="false">Announcements</button>
+        <button id="view-analytics" aria-pressed="false" hidden>Analytics</button>
       </nav>
+      <section id="analytics-view" hidden class="mt-6" aria-label="Analytics">
+        <h2 class="text-2xl">Analytics</h2>
+        <p><a id="analytics-link" class="text-link" target="_blank" rel="noopener noreferrer">Open analytics in a new tab</a></p>
+        <iframe id="analytics-frame" title="Umami analytics dashboard" class="analytics-frame"></iframe>
+      </section>
       <section id="announcements-view" hidden class="announcement-form" aria-label="Announcements">
         <h2 class="text-2xl">Announcements</h2>
         <p>Changes stay here until you publish. Empty messages are hidden.</p>

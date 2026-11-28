@@ -68,6 +68,18 @@ reviewed correction or rollback through the normal workflow; inspect operational
 data and backups before attempting data recovery. Static uploads do not delete
 stale objects.
 
+## Commissioner analytics
+
+Create a local JSON file containing `{"analytics_url":"https://cloud.umami.is/share/..."}`
+with the Umami Cloud shared dashboard URL, then upload it manually to the existing
+data bucket as `config/admin.json` (for example, `aws s3 cp admin.json
+s3://pbj-data-jm26/config/admin.json --content-type application/json`). Keep the
+file and URL out of Git. The portal reads it when a commissioner signs in.
+To replace the URL, upload an updated file to the same key; to disable analytics,
+remove `analytics_url` or delete the object. Reload the portal to pick up changes.
+The share URL is accessible to anyone who possesses it, independently of PBJ
+authentication; replace or revoke the share in Umami if it is exposed.
+
 ## License
 
 Source and project documentation use the [Apache License 2.0](LICENSE).

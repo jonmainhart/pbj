@@ -1258,6 +1258,7 @@ def test_bootstrap_reuses_week_contract_and_reads_only_current_week(monkeypatch,
     assert bool(body["editor"]["etag"]) == (source == "draft")
     assert [call.kwargs["Key"] for call in s3.get_object.call_args_list] == [
         "data/available-weeks.json",
+        "config/admin.json",
         "data/2026/week01.json",
         "incoming/2026/drafts/week01.csv",
     ]
@@ -1271,10 +1272,24 @@ def test_bootstrap_reuses_week_contract_and_reads_only_current_week(monkeypatch,
     s3.get_object.reset_mock()
     s3.get_paginator.reset_mock()
     legacy_catalog = json.loads(admin.lambda_handler(event("/schedules"), None)["body"])
-    assert {k: v for k, v in body.items() if k != "editor"} == legacy_catalog
+    assert body["analytics_url"] is None
+    assert {k: v for k, v in body.items() if k not in ("editor", "analytics_url")} == legacy_catalog
     assert body["editor"] == json.loads(admin.lambda_handler(event(), None)["body"])
-    assert s3.get_object.call_args_list == bootstrap_reads
+    assert s3.get_object.call_args_list == [
+        call for call in bootstrap_reads if call.kwargs["Key"] != "config/admin.json"
+    ]
     s3.get_paginator.assert_called_once_with("list_objects_v2")
+
+
+def test_bootstrap_optional_analytics_configuration(monkeypatch):
+    s3, _, _ = creation_api(monkeypatch)
+    s3.seed("config/admin.json", {"analytics_url": "https://cloud.umami.is/share/example"})
+    result = admin.lambda_handler(event("/bootstrap"), None)
+    assert json.loads(result["body"])["analytics_url"] == "https://cloud.umami.is/share/example"
+    s3.objects["config/admin.json"] = b"invalid json"
+    result = admin.lambda_handler(event("/bootstrap"), None)
+    assert result["statusCode"] == 200
+    assert json.loads(result["body"])["analytics_url"] is None
 
 
 def test_bootstrap_authorization_and_route_protection(monkeypatch):
