@@ -25,6 +25,7 @@ async function authenticated(
     unpublished = false,
     games,
     headers,
+    analyticsUrl,
     waitForReady = true,
     intercept = (_route, next) => next(),
   } = {},
@@ -72,6 +73,7 @@ async function authenticated(
             season: 2026,
             week: 2,
             user_id: user,
+            analytics_url: analyticsUrl,
             editor: initialEditors.get(page),
           },
         });
@@ -137,6 +139,27 @@ async function authenticated(
   );
   await page.goto("/admin/?code=code&state=state");
   if (waitForReady) await expect(page.locator("#editor")).toBeVisible();
+}
+test("analytics opens only when selected", async ({ page }) => {
+  const url = "https://cloud.umami.is/share/example";
+  let requests = 0;
+  await page.route("https://cloud.umami.is/**", (route) => {
+    requests++;
+    return route.fulfill({ body: "Mock analytics", contentType: "text/html" });
+  });
+  await authenticated(page, { analyticsUrl: url });
+  await expect(page.locator("#analytics-frame")).not.toHaveAttribute("src");
+  expect(requests).toBe(0);
+  await page.getByRole("button", { name: "Analytics" }).click();
+  await expect(page.locator("#analytics-view")).toBeVisible();
+  await expect(page.locator("#analytics-frame")).toHaveAttribute("src", url);
+  await expect(page.frameLocator("#analytics-frame").getByText("Mock analytics")).toBeVisible();
+});
+for (const analyticsUrl of [undefined, "http://cloud.umami.is/share/example", "https://cloud.umami.is.evil.example/share/example"]) {
+  test(`analytics stays hidden for ${analyticsUrl || "missing configuration"}`, async ({ page }) => {
+    await authenticated(page, { analyticsUrl });
+    await expect(page.locator("#view-analytics")).toBeHidden();
+  });
 }
 test("public shell requires sign-in", { tag: "@smoke" }, async ({ page }) => {
   await page.route("**/assets/admin-config.json", (route) =>

@@ -35,6 +35,7 @@
  .header-cell input:focus { @apply opacity-100; }
  #portal-nav button { @apply text-pbj-muted; }
  #portal-nav button[aria-pressed="true"] { @apply bg-pbj-header text-pbj-surface border-pbj-header; }
+ .analytics-frame { width: 100%; height: max(70vh, 600px); border: 0; }
  #save { @apply bg-pbj-header text-pbj-surface border-pbj-header; }
  button:hover:not(:disabled) { @apply brightness-95; }
  #file { @apply max-w-full; }

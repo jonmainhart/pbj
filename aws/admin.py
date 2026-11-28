@@ -266,6 +266,16 @@ def dispatch(event: dict[str, Any]) -> dict[str, Any]:
         catalog["user_id"] = event["requestContext"]["authorizer"]["jwt"]["claims"]["sub"]
         if path == "/schedules":
             return response(200, catalog)
+        # Configuration is optional, including when S3 returns AccessDenied for a
+        # missing key (the role does not have bucket-wide listing permission).
+        try:
+            settings = storage.read(s3, config, "config/admin.json")
+            value = json.loads(settings.content) if settings else {}
+            catalog["analytics_url"] = (
+                value.get("analytics_url") if isinstance(value, dict) else None
+            )
+        except (ClientError, ValueError, TypeError, UnicodeDecodeError):
+            catalog["analytics_url"] = None
         path = f"/weeks/{catalog['season']}/{catalog['week']}"
     match = re.fullmatch(r"/weeks/(\d{4})/(0?[1-9]|1[0-8])(?:/(validate|draft|submit))?", path)
     if not match:
