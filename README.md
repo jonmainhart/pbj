@@ -68,6 +68,19 @@ reviewed correction or rollback through the normal workflow; inspect operational
 data and backups before attempting data recovery. Static uploads do not delete
 stale objects.
 
+## Public dashboard analytics
+
+Umami records automatic visitor analytics on the production dashboard. Custom events
+measure engagement without player or announcement content:
+
+- `dashboard-opened` records initialization with `mode` (`browser` or `standalone`).
+- `view-selected` records a change to `weekly`, `season`, `players`, or `games`.
+- `week-selected` records a manual selection with `season`, `week`, and whether it is `historical` (earlier than the latest available week).
+- `player-details-opened` and `game-details-opened` record intentional detail openings, including cross-navigation.
+- `announcement-link-clicked` records the link's `position` (`top` or `bottom`).
+
+Custom events are sent only from the production domains; refreshes and restored cards do not generate events.
+
 ## Commissioner analytics
 
 Create a local JSON file containing `{"analytics_url":"https://cloud.umami.is/share/..."}`

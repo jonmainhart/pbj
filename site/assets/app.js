@@ -1,5 +1,6 @@
 "use strict";
 
+import { trackDashboardOpened, trackEvent } from "./analytics.js";
 import { loadAnnouncements } from "./announcements.js";
 import { initializeDocumentCards } from "./document-card.js";
 import { isForegroundCardOpen } from "./foreground-card.js";
@@ -37,6 +38,7 @@ let refreshPending = false;
 let weekLoading = false;
 
 document.addEventListener("DOMContentLoaded", async () => {
+  trackDashboardOpened();
   initializeTabs();
   initializeWeeklyInteractions();
   initializeDocumentCards();
@@ -155,6 +157,9 @@ function initializeWeekSelector() {
     const week = Number(select.value);
     selectionInitialized = true;
     followLatest = week === availableWeeks.at(-1);
+    trackEvent("week-selected", {
+      season: SEASON, week, historical: week < availableWeeks.at(-1),
+    });
     updateWeekQueryString(week);
     loadWeek(week);
   });
@@ -165,11 +170,15 @@ function initializeTabs() {
   const seasonTab = document.querySelector("#season-tab");
 
   weeklyTab.addEventListener("click", () => {
+    if (weeklyTab.getAttribute("aria-selected") !== "true")
+      trackEvent("view-selected", { view: "weekly" });
     resetWeeklyNavigation();
     showView("weekly");
   });
 
   seasonTab.addEventListener("click", async () => {
+    if (seasonTab.getAttribute("aria-selected") !== "true")
+      trackEvent("view-selected", { view: "season" });
     resetWeeklyNavigation();
     showView("season");
 

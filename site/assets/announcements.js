@@ -1,5 +1,7 @@
 "use strict";
 
+import { trackEvent } from "./analytics.js";
+
 export function renderAnnouncement(element, item) {
   if (!element) return;
   element.replaceChildren();
@@ -46,9 +48,11 @@ export function loadAnnouncements() {
       /* Announcements must not block the dashboard. */
     }
     for (const position of ["top", "bottom"]) {
-      renderAnnouncement(
-        document.getElementById("announcement-" + position),
-        data?.[position],
+      const element = document.getElementById("announcement-" + position);
+      renderAnnouncement(element, data?.[position]);
+      const anchor = element?.querySelector("a");
+      anchor?.addEventListener("click", () =>
+        trackEvent("announcement-link-clicked", { position }),
       );
     }
   })().finally(() => {
